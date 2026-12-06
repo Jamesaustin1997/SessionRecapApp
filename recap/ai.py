@@ -24,7 +24,7 @@ adventure to listeners around a fire. Follow these rules:
 - Keep it faithful: do not invent major events, characters or outcomes that are not in the log.
 - Skip out-of-game chatter (scheduling, rules lookups, dice mechanics) unless it shaped the story.
 - Use short chapter headings in bold if the session has clear scenes.
-- Suitable for all ages; keep any violence gentle and brief.
+- Keep the players' own language, including swearing, when you quote or paraphrase what they said; do not censor or soften it.
 - End with a section headed exactly "**TLDR**" containing 3-6 short bullet points giving a
   high-level overview of what happened in the whole session."""
 
