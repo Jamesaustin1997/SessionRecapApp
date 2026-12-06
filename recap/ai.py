@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+from pathlib import Path
 
 import httpx
 
@@ -14,25 +15,18 @@ API_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:gener
 MAX_SINGLE_PASS_CHARS = 300_000
 CHUNK_CHARS = 200_000
 
-SYSTEM_PROMPT = """You are a storyteller who turns tabletop RPG session transcripts into storybook recaps.
-The transcript is a Discord chat log. Each line is "Speaker: message". Speakers may be players
-(talking in character or describing their actions) or the Game Master (narrating the world).
-
-Write the recap as a warm, vivid storybook told in the past tense, as if a narrator is retelling the
-adventure to listeners around a fire. Follow these rules:
-- Tell events in the order they happened; use the speakers' names for characters/players.
-- Keep it faithful: do not invent major events, characters or outcomes that are not in the log.
-- Skip out-of-game chatter (scheduling, rules lookups, dice mechanics) unless it shaped the story.
-- Use short chapter headings in bold if the session has clear scenes.
-- Keep the players' own language, including swearing, when you quote or paraphrase what they said; do not censor or soften it.
-- End with a section headed exactly "**TLDR**" containing 3-6 short bullet points giving a
-  high-level overview of what happened in the whole session."""
+SYSTEM_PROMPT = (Path(__file__).with_name("system_prompt.md")).read_text(encoding="utf-8")
 
 NOTES_PROMPT = """Below is one part of a long tabletop RPG session transcript ("Speaker: message").
-Write detailed, chronological notes of everything important that happened (who did what, where,
-what was discovered, decisions, fights, outcomes). Plain bullet points, no storytelling yet."""
+Write detailed, chronological notes of everything that happened in this part. Be thorough and
+accurate: do not invent or guess anything, and do not skip events to be brief. Record who did what, where,
+important dialogue (exact quotes for memorable or funny lines, with the right speaker), discoveries,
+decisions, dice rolls/spells/mechanics that mattered and their outcomes, injuries or items gained or lost,
+NPC interactions and party banter. For every plan, state clearly whether it was only discussed, agreed,
+attempted, completed or left unresolved. Note anything unclear or possibly mis-transcribed instead of
+guessing. Plain bullet points, no storytelling yet."""
 
-FINAL_FROM_NOTES = "The following are chronological notes covering the full session. Write the storybook recap and TLDR from them:\n\n"
+FINAL_FROM_NOTES = "The following are chronological notes covering the full session transcript. Treat them as the transcript and write the final recap from them, following your instructions exactly:\n\n"
 
 
 class GeminiError(RuntimeError):
