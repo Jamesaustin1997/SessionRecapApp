@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import logging
 import os
+from typing import Union
 
 import discord
 from discord import app_commands
@@ -36,8 +37,22 @@ class RecapBot(discord.Client):
         self.http = httpx.AsyncClient(timeout=60)
 
     async def setup_hook(self):
+        self.tree.on_error = self._on_error
         self.tree.add_command(self._recap_command())
         await self.tree.sync()
+
+    async def _on_error(self, interaction: discord.Interaction, error: app_commands.AppCommandError):
+        log.error("command error", exc_info=error)
+        if isinstance(error, app_commands.MissingPermissions):
+            msg = "You need the Manage Messages permission to use /recap."
+        elif isinstance(error, app_commands.TransformerError):
+            msg = "I can't read that channel. Pick a text channel, thread or forum post."
+        else:
+            msg = f"Something went wrong: {type(error.__cause__ or error).__name__}. Check the bot logs."
+        if interaction.response.is_done():
+            await interaction.followup.send(msg)
+        else:
+            await interaction.response.send_message(msg, ephemeral=True)
 
     def _recap_command(self):
         @app_commands.command(name="recap", description="Write a storybook recap + TLDR of a session-log channel")
@@ -49,7 +64,7 @@ class RecapBot(discord.Client):
         @app_commands.checks.has_permissions(manage_messages=True)
         async def recap(
             interaction: discord.Interaction,
-            channel: discord.TextChannel,
+            channel: Union[discord.TextChannel, discord.Thread, discord.VoiceChannel],
             campaign: str | None = None,
             title: str | None = None,
         ):
