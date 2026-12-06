@@ -4,3 +4,5 @@ services:
     container_name: session-recap-bot
     env_file: .env
     restart: unless-stopped
+    volumes:
+      - ./campaigns.json:/app/campaigns.json:ro

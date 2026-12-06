@@ -1,0 +1,10 @@
+{
+  "base_url": "https://your-arcane-nebula-host",
+  "campaigns": [
+    {
+      "name": "Lost Mines",
+      "id": "campaign-uuid-from-the-arcane-nebula-url",
+      "token": "an_token-created-in-Admin-page-Session-note-API-tokens"
+    }
+  ]
+}
