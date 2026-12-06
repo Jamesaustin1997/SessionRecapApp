@@ -40,7 +40,7 @@ class GeminiError(RuntimeError):
 
 
 class GeminiClient:
-    def __init__(self, api_key: str, model: str = "gemini-2.5-flash", client: httpx.AsyncClient | None = None):
+    def __init__(self, api_key: str, model: str = "gemini-3.5-flash-lite", client: httpx.AsyncClient | None = None):
         self.api_key = api_key
         self.model = model
         self._client = client or httpx.AsyncClient(timeout=180)

@@ -137,7 +137,7 @@ def main():
     key = os.environ.get("GEMINI_API_KEY")
     if not token or not key:
         raise SystemExit("Set DISCORD_TOKEN and GEMINI_API_KEY in .env (see .env.example).")
-    gemini = GeminiClient(key, os.environ.get("GEMINI_MODEL", "gemini-2.5-flash"))
+    gemini = GeminiClient(key, os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite"))
     campaigns_file = os.environ.get("CAMPAIGNS_FILE", "campaigns.json")
     campaigns = load_campaigns(campaigns_file)
     arcane_url = load_base_url(campaigns_file) if campaigns else ""
