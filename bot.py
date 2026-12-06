@@ -2,7 +2,7 @@
 
 Usage in Discord:  /recap channel:#session-log
 Reads the whole channel, asks Gemini for a storybook recap + TLDR, and posts it in a new thread
-(in 2500-character blocks).
+(in parts of up to 2000 words).
 """
 from __future__ import annotations
 
@@ -14,19 +14,20 @@ from discord import app_commands
 from dotenv import load_dotenv
 
 from recap.ai import GeminiClient, GeminiError
-from recap.transcript import format_transcript, split_text
+from recap.transcript import format_transcript, split_text, split_words
 
 log = logging.getLogger("recap")
+EMBED_LIMIT = 4000  # Discord embed description max is 4096
 
 
 class RecapBot(discord.Client):
-    def __init__(self, gemini: GeminiClient, block_size: int):
+    def __init__(self, gemini: GeminiClient, block_words: int):
         intents = discord.Intents.default()
         intents.message_content = True  # must also be enabled in the Developer Portal
         super().__init__(intents=intents)
         self.tree = app_commands.CommandTree(self)
         self.gemini = gemini
-        self.block_size = block_size
+        self.block_words = block_words
 
     async def setup_hook(self):
         self.tree.add_command(self._recap_command())
@@ -54,7 +55,7 @@ class RecapBot(discord.Client):
                 log.exception("recap failed")
                 await interaction.followup.send(f"The storyteller tripped: {e}")
                 return
-            blocks = split_text(story, self.block_size)
+            parts = split_words(story, self.block_words)
             try:
                 thread = await interaction.channel.create_thread(
                     name=f"Recap: {channel.name}"[:100],
@@ -63,11 +64,12 @@ class RecapBot(discord.Client):
             except (discord.Forbidden, discord.HTTPException, AttributeError):
                 thread = None  # fall back to replying in place
             target = thread or interaction.channel
-            for i, block in enumerate(blocks, 1):
-                embed = discord.Embed(description=block, colour=discord.Colour.gold())
-                if len(blocks) > 1:
-                    embed.set_footer(text=f"Part {i}/{len(blocks)}")
-                await target.send(embed=embed)
+            for i, part in enumerate(parts, 1):
+                if len(parts) > 1:
+                    await target.send(f"**Part {i} of {len(parts)}**")
+                # Discord embeds hold at most 4096 chars, so one 2000-word part spans several embeds.
+                for chunk in split_text(part, EMBED_LIMIT):
+                    await target.send(embed=discord.Embed(description=chunk, colour=discord.Colour.gold()))
             where = thread.mention if thread else "this channel"
             await interaction.followup.send(f"Recap of {channel.mention} is ready in {where}!")
 
@@ -82,7 +84,7 @@ def main():
     if not token or not key:
         raise SystemExit("Set DISCORD_TOKEN and GEMINI_API_KEY in .env (see .env.example).")
     gemini = GeminiClient(key, os.environ.get("GEMINI_MODEL", "gemini-2.5-flash"))
-    RecapBot(gemini, int(os.environ.get("BLOCK_SIZE", "2500"))).run(token)
+    RecapBot(gemini, int(os.environ.get("BLOCK_WORDS", "2000"))).run(token)
 
 
 if __name__ == "__main__":

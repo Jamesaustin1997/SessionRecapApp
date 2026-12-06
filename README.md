@@ -1,6 +1,6 @@
 # SessionRecapApp
 Grabs the text transcript of a TTRPG session from a Discord channel, asks an AI (Google Gemini free tier)
-to retell it as a storybook, ends with a short TLDR, and posts it in a new thread in blocks of 2500 characters.
+to retell it as a storybook, ends with a short TLDR, and posts it in a new thread in parts of up to 2000 words.
 
 Runs as a self-hosted Discord bot (no Windows UI needed; kids just type a slash command).
 
