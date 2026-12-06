@@ -50,3 +50,33 @@ def split_text(text: str, limit: int) -> list[str]:
     if text:
         blocks.append(text)
     return blocks
+
+
+def split_words(text: str, max_words: int) -> list[str]:
+    """Split into parts of at most `max_words` words, breaking on paragraph boundaries
+    (a single paragraph longer than the limit is cut at the word limit)."""
+    parts: list[str] = []
+    cur: list[str] = []
+    count = 0
+
+    def flush():
+        nonlocal cur, count
+        if cur:
+            parts.append("\n\n".join(cur))
+        cur, count = [], 0
+
+    for para in (p.strip() for p in text.split("\n\n")):
+        if not para:
+            continue
+        words = para.split()
+        while len(words) > max_words:
+            flush()
+            parts.append(" ".join(words[:max_words]))
+            words = words[max_words:]
+            para = " ".join(words)
+        if count + len(words) > max_words:
+            flush()
+        cur.append(para)
+        count += len(words)
+    flush()
+    return parts
