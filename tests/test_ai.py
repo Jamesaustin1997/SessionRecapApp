@@ -62,3 +62,11 @@ async def test_error_status_raises():
 async def test_empty_transcript_raises():
     with pytest.raises(GeminiError):
         await make(lambda r: ok("x")).recap("  ")
+
+
+def test_system_prompt_loaded_with_guardrails():
+    p = ai.SYSTEM_PROMPT
+    assert "Source accuracy is the highest priority" in p
+    assert "Track plans versus completed events" in p
+    assert "TL;DR" in p
+    assert "swearing" in p

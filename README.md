@@ -39,6 +39,9 @@ docker compose logs -f      # watch it start; Ctrl+C to stop watching
 ```
 Update later: `git pull && docker compose up -d --build`. Stop: `docker compose down`.
 
+## Tuning the recap style
+The AI instructions live in `recap/system_prompt.md` (plain Markdown). Edit it and rebuild/restart to change the recap's structure, tone or rules.
+
 ## Use
 In any channel the bot can see, type `/recap channel:#your-session-log`
 (needs the Manage Messages permission). The bot reads the whole channel (each line is `Speaker: message`),
