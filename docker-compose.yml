@@ -1,0 +1,6 @@
+services:
+  recap-bot:
+    build: .
+    container_name: session-recap-bot
+    env_file: .env
+    restart: unless-stopped

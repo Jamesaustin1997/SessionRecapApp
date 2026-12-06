@@ -20,6 +20,16 @@ Runs as a self-hosted Discord bot (no Windows UI needed; kids just type a slash 
    python bot.py
    ```
 
+## Docker
+```
+git clone https://github.com/Jamesaustin1997/SessionRecapApp.git
+cd SessionRecapApp
+cp .env.example .env        # then edit .env: set DISCORD_TOKEN and GEMINI_API_KEY
+docker compose up -d --build
+docker compose logs -f      # watch it start; Ctrl+C to stop watching
+```
+Update later: `git pull && docker compose up -d --build`. Stop: `docker compose down`.
+
 ## Use
 In any channel the bot can see, type `/recap channel:#your-session-log`
 (needs the Manage Messages permission). The bot reads the whole channel (each line is `Speaker: message`),
